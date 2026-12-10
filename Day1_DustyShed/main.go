@@ -1,7 +1,9 @@
 package main
 
 import (
+	"cmp"
 	"log"
+	"maps"
 	"os"
 	"slices"
 	"strconv"
@@ -37,10 +39,25 @@ func convertLinesToInt(s []string) []int {
 }
 
 func main() {
-	numbers := convertLinesToInt(splitLines("./example1.txt"))
-	slices.Sort(numbers)
-	// most common three
-	common := numbers[len(numbers)-3:]
-	answer := common[0] * common[1] * common[2]
+	numbers := convertLinesToInt(splitLines("./real.txt"))
+	counts := make(map[int]int)
+	for _, num := range numbers {
+		counts[num] = counts[num] + 1
+	}
+	keys := slices.Collect(maps.Keys(counts))
+	slices.SortFunc(keys, func(a, b int) int {
+		return cmp.Or(
+			cmp.Compare(counts[a], counts[b]),
+			cmp.Compare(a, b),
+		)
+	})
+	// print keys
+	for _, k := range keys {
+		log.Printf("%d: %d", k, counts[k])
+	}
+	// part 1 answer
+	//answer := keys[len(keys)-1] * keys[len(keys)-2] * keys[len(keys)-3]
+	// pasrt 2 answer
+	answer := keys[0] * keys[1] * keys[2]
 	log.Printf("The answer is %d", answer)
 }
